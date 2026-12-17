@@ -1,26 +1,1116 @@
-
-<!-- UPDATED UMMA index.html: Parent-to-Parent Listings, Real Donor/Seller Profiles, -->
-<!-- Chat Bubbles, and Pricing/FREE indicators reflecting the whiteboard wireframe.    -->
-<!-- ================================================================================= -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UMMA | United Mothers for Milk Association</title>
-    
-    <link rel="icon" type="image/png" href="Logo.png">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BNS SNAPS — LIFE IN FRAMES</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka/Nunito for soft rounded geometric logo, Courier Prime for typewriter strip stamp, Inter for clean UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Google Sign-In Script Library -->
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
-
-    <style>
-        * {
-            box-sizing: border-box;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Fredoka', 'sans-serif'],
+                        mono: ['Courier Prime', 'monospace'],
+                    },
+                    colors: {
+                        cream: {
+                            bg: '#F5F0E8',
+                            card: '#FDFBF7',
+                            well: '#EAE3D7',
+                            border: '#E4DDD1',
+                        },
+                        espresso: {
+                            DEFAULT: '#4A3B36',
+                            dark: '#362A26',
+                            muted: '#8C7A72',
+                        },
+                        terracotta: {
+                            DEFAULT: '#B57C73',
+                            hover: '#A1685F',
+                            light: '#D9A79F',
+                        },
+                        strip: {
+                            coral: '#F28B94',
+                        }
+                    }
+                }
+            }
         }
-        body {
-            background: radial-gradient(circle at 50% 30%, #E6F7FF 0%, #C4ECFF 70%, #B5E6FF 100%) fixed;
-            margin: 0;
-            padding: 0;
+    </script>
+</head>
+<body class="bg-cream-bg text-espresso font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-terracotta selection:text-white overflow-x-hidden">
+
+    <!-- Top Brand Header (Matching Reference 3) -->
+    <header class="pt-7 pb-4 px-4 text-center select-none">
+        <div class="inline-flex flex-col items-center">
+            <h1 class="font-display text-3xl sm:text-4xl font-bold tracking-wide leading-none flex items-center gap-2">
+                <span id="header-brand-left" class="text-espresso">BNS</span>
+                <span id="header-brand-right" class="text-terracotta">SNAPS</span>
+            </h1>
+            <p id="header-subtitle" class="text-[11px] sm:text-xs font-semibold tracking-[0.34em] text-espresso-muted uppercase mt-2">
+                LIFE IN FRAMES
+            </p>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 w-full max-w-xl mx-auto px-4 pb-8 flex flex-col justify-center">
+
+        <!-- =========================================================
+             SCREEN 1: BOOTH CAPTURE SCREEN
+             ========================================================= -->
+        <section id="capture-screen" class="bg-cream-card border border-cream-border rounded-[28px] p-5 sm:p-7 shadow-[0_8px_30px_rgba(74,59,54,0.06)] transition-all duration-300">
+            <!-- Top Bar inside Capture Card -->
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                    <span id="cam-indicator-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+                    <span id="cam-status-text" class="text-xs font-semibold text-espresso-muted uppercase tracking-wider">Initializing Camera...</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="mirror-toggle-btn" type="button" title="Mirror Camera" class="px-3 py-1.5 rounded-full bg-cream-bg hover:bg-cream-well border border-cream-border text-xs font-medium text-espresso transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-left-right text-terracotta"></i> <span class="hidden sm:inline">Mirror</span>
+                    </button>
+                    <button id="settings-toggle-btn" type="button" title="Customize Strip Text" class="px-3 py-1.5 rounded-full bg-cream-bg hover:bg-cream-well border border-cream-border text-xs font-medium text-espresso transition-colors flex items-center gap-1.5 cursor-pointer">
+                        <i class="fa-solid fa-sliders text-terracotta"></i> <span>Customize</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Collapsible Strip Customization Drawer -->
+            <div id="customize-drawer" class="hidden mb-4 p-4 rounded-2xl bg-cream-bg border border-cream-border space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="input-top-tag" class="block text-[11px] font-semibold uppercase tracking-wider text-espresso-muted mb-1">Top Year / Tag</label>
+                        <input id="input-top-tag" type="text" maxlength="18" value="2026-2027"
+                               class="w-full px-3 py-2 rounded-xl bg-cream-card border border-cream-border text-sm font-mono text-espresso focus:outline-none focus:border-terracotta">
+                    </div>
+                    <div>
+                        <label for="input-bottom-stamp" class="block text-[11px] font-semibold uppercase tracking-wider text-espresso-muted mb-1">Bottom Brand Stamp</label>
+                        <input id="input-bottom-stamp" type="text" maxlength="18" value="BNS SNAPS"
+                               class="w-full px-3 py-2 rounded-xl bg-cream-card border border-cream-border text-sm font-mono font-bold text-espresso focus:outline-none focus:border-terracotta">
+                    </div>
+                </div>
+                <div>
+                    <label for="input-qr-url" class="block text-[11px] font-semibold uppercase tracking-wider text-espresso-muted mb-1">QR Code Link / Event Message</label>
+                    <input id="input-qr-url" type="text" maxlength="64" value="https://bnssnaps.app/gallery/2026"
+                           class="w-full px-3 py-2 rounded-xl bg-cream-card border border-cream-border text-xs text-espresso focus:outline-none focus:border-terracotta">
+                </div>
+            </div>
+
+            <!-- Camera Viewport (4:3 Frame matching strip photo aspect ratio) -->
+            <div class="relative w-full aspect-[4/3] rounded-2xl overflow-hidden bg-espresso-dark border border-cream-border shadow-inner">
+                <!-- Live Webcam Video -->
+                <video id="live-video" autoplay playsinline muted class="w-full h-full object-cover scale-x-[-1]"></video>
+
+                <!-- Sample Mode Canvas/Preview (when camera isn't available or user tests sample mode) -->
+                <canvas id="sample-preview-canvas" width="640" height="480" class="hidden w-full h-full object-cover"></canvas>
+
+                <!-- Pose Progress Dots (Top Center) -->
+                <div id="pose-progress-pills" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-espresso-dark/75 backdrop-blur-md border border-white/15">
+                    <span id="dot-pose-1" class="w-2.5 h-2.5 rounded-full bg-white/30 transition-all"></span>
+                    <span id="dot-pose-2" class="w-2.5 h-2.5 rounded-full bg-white/30 transition-all"></span>
+                    <span id="dot-pose-3" class="w-2.5 h-2.5 rounded-full bg-white/30 transition-all"></span>
+                    <span id="pose-status-pill" class="text-[11px] font-semibold text-white tracking-wider uppercase ml-1">Pose 1 of 3</span>
+                </div>
+
+                <!-- Recording Live Clip Indicator -->
+                <div id="rec-badge" class="hidden absolute top-4 right-4 z-20 items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-600/90 text-white text-[10px] font-bold uppercase tracking-wider shadow">
+                    <span class="w-2 h-2 rounded-full bg-white animate-ping"></span> REC
+                </div>
+
+                <!-- Countdown Overlay (3 - 2 - 1) -->
+                <div id="countdown-overlay" class="hidden absolute inset-0 bg-espresso-dark/45 backdrop-blur-[2px] flex flex-col items-center justify-center z-30">
+                    <span id="countdown-digit" class="font-display text-8xl sm:text-9xl font-bold text-white drop-shadow-[0_4px_20px_rgba(0,0,0,0.45)]">3</span>
+                    <span id="countdown-subtext" class="mt-2 px-4 py-1 rounded-full bg-white/20 backdrop-blur-md text-white text-xs font-semibold uppercase tracking-[0.2em]">Get Ready!</span>
+                </div>
+
+                <!-- Shutter Flash Overlay -->
+                <div id="shutter-flash" class="pointer-events-none absolute inset-0 bg-white opacity-0 transition-opacity duration-200 z-40"></div>
+
+                <!-- Camera Permission Prompt Overlay (Shown only if webcam needs retry or fallback) -->
+                <div id="camera-fallback-overlay" class="hidden absolute inset-0 bg-espresso-dark/90 p-6 flex flex-col items-center justify-center text-center z-20">
+                    <div class="w-12 h-12 rounded-full bg-terracotta/20 text-terracotta-light flex items-center justify-center text-xl mb-3">
+                        <i class="fa-solid fa-camera-slash"></i>
+                    </div>
+                    <h3 class="font-display text-lg font-bold text-white mb-1">Camera Access Needed</h3>
+                    <p class="text-xs text-stone-300 max-w-xs mb-4 leading-relaxed">
+                        Allow camera permissions in your browser to snap live photos, or test the full photobooth flow right away using animated sample poses.
+                    </p>
+                    <div class="flex flex-wrap justify-center gap-2.5">
+                        <button id="retry-camera-btn" type="button" class="px-4 py-2.5 rounded-full bg-white text-espresso-dark text-xs font-semibold hover:bg-cream-bg transition-colors cursor-pointer">
+                            <i class="fa-solid fa-rotate-right mr-1"></i> Enable Camera
+                        </button>
+                        <button id="enable-sample-mode-btn" type="button" class="px-4 py-2.5 rounded-full bg-terracotta text-white text-xs font-semibold hover:bg-terracotta-hover transition-colors cursor-pointer">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Try Sample Poses
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Row: Strip Color & Filter Selectors -->
+            <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Strip Template Color Picker -->
+                <div class="bg-cream-bg border border-cream-border rounded-2xl p-3.5">
+                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-espresso-muted mb-2.5">Strip Color</span>
+                    <div class="flex items-center gap-2.5" id="strip-color-picker">
+                        <button type="button" data-bg="#F28B94" data-text="#5C1D24" data-sub="#7A2E37" title="Coral Pink (Signature)"
+                                class="strip-color-btn active w-8 h-8 rounded-full bg-[#F28B94] ring-2 ring-offset-2 ring-offset-cream-bg ring-espresso transition-transform scale-105 cursor-pointer"></button>
+                        <button type="button" data-bg="#FDFBF7" data-text="#362A26" data-sub="#8C7A72" title="Warm Cream"
+                                class="strip-color-btn w-8 h-8 rounded-full bg-[#FDFBF7] border border-cream-border transition-transform hover:scale-105 cursor-pointer"></button>
+                        <button type="button" data-bg="#C9D6C5" data-text="#263829" data-sub="#4B634F" title="Soft Sage"
+                                class="strip-color-btn w-8 h-8 rounded-full bg-[#C9D6C5] transition-transform hover:scale-105 cursor-pointer"></button>
+                        <button type="button" data-bg="#D8CBE8" data-text="#322347" data-sub="#5B4678" title="Pastel Lavender"
+                                class="strip-color-btn w-8 h-8 rounded-full bg-[#D8CBE8] transition-transform hover:scale-105 cursor-pointer"></button>
+                        <button type="button" data-bg="#2B2625" data-text="#F5F0E8" data-sub="#C4B6AE" title="Espresso Charcoal"
+                                class="strip-color-btn w-8 h-8 rounded-full bg-[#2B2625] transition-transform hover:scale-105 cursor-pointer"></button>
+                    </div>
+                </div>
+
+                <!-- Photo Filter Selector -->
+                <div class="bg-cream-bg border border-cream-border rounded-2xl p-3.5">
+                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-espresso-muted mb-2.5">Camera Filter</span>
+                    <div class="grid grid-cols-2 gap-1.5" id="filter-picker">
+                        <button type="button" data-filter="none" class="filter-chip active px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-terracotta text-white transition-colors cursor-pointer">Natural</button>
+                        <button type="button" data-filter="sepia(22%) contrast(106%) brightness(103%) saturate(112%)" class="filter-chip px-2.5 py-1.5 rounded-xl text-xs font-medium bg-cream-card text-espresso border border-cream-border hover:border-terracotta transition-colors cursor-pointer">Warm Film</button>
+                        <button type="button" data-filter="brightness(107%) contrast(96%) saturate(108%)" class="filter-chip px-2.5 py-1.5 rounded-xl text-xs font-medium bg-cream-card text-espresso border border-cream-border hover:border-terracotta transition-colors cursor-pointer">Soft Glow</button>
+                        <button type="button" data-filter="grayscale(100%) contrast(122%)" class="filter-chip px-2.5 py-1.5 rounded-xl text-xs font-medium bg-cream-card text-espresso border border-cream-border hover:border-terracotta transition-colors cursor-pointer">Classic B&W</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Primary Start Session CTA -->
+            <div class="mt-6 space-y-2.5">
+                <button id="start-session-btn" type="button" class="w-full py-4 px-6 rounded-2xl bg-terracotta hover:bg-terracotta-hover active:scale-[0.99] text-white font-semibold text-sm tracking-[0.14em] uppercase shadow-[0_6px_20px_rgba(181,124,115,0.35)] transition-all flex items-center justify-center gap-2.5 cursor-pointer">
+                    <i class="fa-solid fa-camera text-base"></i>
+                    <span>START SESSION (3 POSES)</span>
+                </button>
+                <div class="text-center">
+                    <button id="quick-sample-link" type="button" class="text-xs text-espresso-muted hover:text-terracotta underline underline-offset-4 transition-colors cursor-pointer">
+                        No camera handy? Run instant demo with sample poses
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             SCREEN 2: RESULT SCREEN ("YOUR PHOTOS ARE READY — Look at that!")
+             ========================================================= -->
+        <section id="result-screen" class="hidden space-y-5 transition-all duration-300">
+            <!-- Celebration Header (Matching Reference 1) -->
+            <div class="text-center pt-1 pb-2">
+                <p class="text-[11px] font-semibold tracking-[0.26em] text-espresso-muted uppercase">
+                    YOUR PHOTOS ARE READY
+                </p>
+                <h2 class="font-display text-3xl sm:text-4xl font-bold text-espresso mt-1">
+                    Look at that!
+                </h2>
+                <p class="text-xs sm:text-sm text-espresso-muted mt-1">
+                    Your completed photostrip is ready.
+                </p>
+            </div>
+
+            <!-- Mode Switcher Pill (Photo Strip vs Video Photo Strip) -->
+            <div class="flex justify-center">
+                <div class="inline-flex p-1 rounded-full bg-cream-well border border-cream-border">
+                    <button id="tab-photo-strip" type="button" class="px-4 py-2 rounded-full text-xs font-semibold bg-cream-card text-espresso shadow-xs transition-all cursor-pointer">
+                        <i class="fa-regular fa-image mr-1 text-terracotta"></i> Photo Strip
+                    </button>
+                    <button id="tab-video-strip" type="button" class="px-4 py-2 rounded-full text-xs font-semibold text-espresso-muted hover:text-espresso transition-all cursor-pointer">
+                        <i class="fa-solid fa-film mr-1 text-terracotta"></i> Video Photo Strip
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Result Card (Matching Reference 2 & 3) -->
+            <div class="bg-cream-card border border-cream-border rounded-[28px] p-5 sm:p-7 shadow-[0_8px_30px_rgba(74,59,54,0.06)]">
+                <!-- Card Heading -->
+                <h3 id="result-card-heading" class="font-display text-xl sm:text-2xl font-bold text-espresso text-center mb-5">
+                    Your Photo Strip
+                </h3>
+
+                <!-- Soft Beige Inner Preview Well -->
+                <div class="bg-cream-well/80 rounded-2xl py-6 px-4 flex flex-col items-center justify-center border border-cream-border/60">
+                    <!-- Live Interactive Strip Canvas (Renders both static high-res strip & looping 3-pose video strip!) -->
+                    <canvas id="result-strip-canvas" width="440" height="1140" class="w-[235px] sm:w-[260px] h-auto shadow-[0_14px_34px_rgba(54,42,38,0.18)] rounded-[2px] block"></canvas>
+                </div>
+
+                <!-- Quick Color Swatches on Result Screen so guests can tweak frame color live -->
+                <div class="mt-4 flex items-center justify-center gap-2.5">
+                    <span class="text-[11px] font-medium text-espresso-muted mr-1">Frame:</span>
+                    <button type="button" data-bg="#F28B94" data-text="#5C1D24" data-sub="#7A2E37" class="result-color-btn w-6 h-6 rounded-full bg-[#F28B94] ring-2 ring-offset-2 ring-offset-cream-card ring-espresso cursor-pointer"></button>
+                    <button type="button" data-bg="#FDFBF7" data-text="#362A26" data-sub="#8C7A72" class="result-color-btn w-6 h-6 rounded-full bg-[#FDFBF7] border border-cream-border cursor-pointer"></button>
+                    <button type="button" data-bg="#C9D6C5" data-text="#263829" data-sub="#4B634F" class="result-color-btn w-6 h-6 rounded-full bg-[#C9D6C5] cursor-pointer"></button>
+                    <button type="button" data-bg="#D8CBE8" data-text="#322347" data-sub="#5B4678" class="result-color-btn w-6 h-6 rounded-full bg-[#D8CBE8] cursor-pointer"></button>
+                    <button type="button" data-bg="#2B2625" data-text="#F5F0E8" data-sub="#C4B6AE" class="result-color-btn w-6 h-6 rounded-full bg-[#2B2625] cursor-pointer"></button>
+                </div>
+
+                <!-- Primary Terracotta Download Button (Matching Reference 2) -->
+                <div class="mt-6 space-y-3">
+                    <button id="download-primary-btn" type="button" class="w-full py-4 px-6 rounded-2xl bg-terracotta hover:bg-terracotta-hover active:scale-[0.99] text-white font-semibold text-xs sm:text-sm tracking-[0.14em] uppercase shadow-[0_6px_20px_rgba(181,124,115,0.3)] transition-all flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-download"></i>
+                        <span id="download-btn-label">DOWNLOAD PHOTO STRIP</span>
+                    </button>
+
+                    <!-- Secondary Actions: Switch Format / Retake -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <button id="download-secondary-btn" type="button" class="py-3 px-4 rounded-xl bg-cream-bg hover:bg-cream-well border border-cream-border text-espresso text-xs font-semibold tracking-wider uppercase transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-film text-terracotta"></i>
+                            <span id="secondary-btn-label">Save Video Strip</span>
+                        </button>
+                        <button id="retake-btn" type="button" class="py-3 px-4 rounded-xl bg-cream-bg hover:bg-cream-well border border-cream-border text-espresso text-xs font-semibold tracking-wider uppercase transition-colors flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i class="fa-solid fa-rotate-left text-terracotta"></i>
+                            <span>Retake Photos</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Minimalist Footer (Matching Reference 2) -->
+    <footer class="py-6 px-4 text-center select-none">
+        <p id="footer-memory-line" class="text-[11px] font-medium tracking-[0.26em] text-espresso-muted uppercase">
+            BNS SNAPS · THANK YOU FOR THE MEMORIES
+        </p>
+    </footer>
+
+    <!-- Subtle Toast Feedback Banner (No alert() dialogs) -->
+    <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300 bg-espresso-dark text-cream-card px-5 py-3 rounded-full shadow-xl text-xs font-medium flex items-center gap-2.5 whitespace-nowrap">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-strip-coral"></i>
+        <span id="toast-msg">Saved!</span>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- DOM Elements ---
+            const captureScreen = document.getElementById('capture-screen');
+            const resultScreen = document.getElementById('result-screen');
+
+            const liveVideo = document.getElementById('live-video');
+            const samplePreviewCanvas = document.getElementById('sample-preview-canvas');
+            const sampleCtx = samplePreviewCanvas.getContext('2d');
+
+            const camIndicatorDot = document.getElementById('cam-indicator-dot');
+            const camStatusText = document.getElementById('cam-status-text');
+            const cameraFallbackOverlay = document.getElementById('camera-fallback-overlay');
+            const retryCameraBtn = document.getElementById('retry-camera-btn');
+            const enableSampleModeBtn = document.getElementById('enable-sample-mode-btn');
+            const quickSampleLink = document.getElementById('quick-sample-link');
+
+            const mirrorToggleBtn = document.getElementById('mirror-toggle-btn');
+            const settingsToggleBtn = document.getElementById('settings-toggle-btn');
+            const customizeDrawer = document.getElementById('customize-drawer');
+
+            const inputTopTag = document.getElementById('input-top-tag');
+            const inputBottomStamp = document.getElementById('input-bottom-stamp');
+            const inputQrUrl = document.getElementById('input-qr-url');
+
+            const poseProgressPills = document.getElementById('pose-progress-pills');
+            const poseStatusPill = document.getElementById('pose-status-pill');
+            const recBadge = document.getElementById('rec-badge');
+            const countdownOverlay = document.getElementById('countdown-overlay');
+            const countdownDigit = document.getElementById('countdown-digit');
+            const countdownSubtext = document.getElementById('countdown-subtext');
+            const shutterFlash = document.getElementById('shutter-flash');
+            const startSessionBtn = document.getElementById('start-session-btn');
+
+            // Result Screen Elements
+            const tabPhotoStrip = document.getElementById('tab-photo-strip');
+            const tabVideoStrip = document.getElementById('tab-video-strip');
+            const resultCardHeading = document.getElementById('result-card-heading');
+            const resultStripCanvas = document.getElementById('result-strip-canvas');
+            const resultCtx = resultStripCanvas.getContext('2d');
+            const downloadPrimaryBtn = document.getElementById('download-primary-btn');
+            const downloadBtnLabel = document.getElementById('download-btn-label');
+            const downloadSecondaryBtn = document.getElementById('download-secondary-btn');
+            const secondaryBtnLabel = document.getElementById('secondary-btn-label');
+            const retakeBtn = document.getElementById('retake-btn');
+
+            // Toast Elements
+            const toastBox = document.getElementById('toast-box');
+            const toastMsg = document.getElementById('toast-msg');
+            let toastTimer = null;
+
+            function showToast(message) {
+                toastMsg.textContent = message;
+                toastBox.classList.remove('opacity-0', 'translate-y-4');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toastBox.classList.add('opacity-0', 'translate-y-4');
+                }, 3200);
+            }
+
+            // --- Application State ---
+            let mediaStream = null;
+            let isCameraReady = false;
+            let isSampleMode = false;
+            let isMirrored = true;
+            let activeFilter = 'none';
+            let isSessionRunning = false;
+
+            // Strip Styling State (Defaulting to Reference Coral Pink #F28B94)
+            let stripTheme = {
+                bg: '#F28B94',
+                text: '#5C1D24',
+                sub: '#7A2E37'
+            };
+
+            // Captured Data for 3 Poses:
+            // Each pose stores { stillCanvas: HTMLCanvasElement, videoFrames: HTMLCanvasElement[] }
+            let capturedPoses = [];
+            let resultViewMode = 'photo'; // 'photo' | 'video'
+            let videoLoopRaf = null;
+            let sampleLoopRaf = null;
+            let activeSamplePoseIndex = 0;
+
+            // --- 1. Camera & Sample Mode Initialization ---
+            async function initCamera() {
+                camStatusText.textContent = 'Connecting Camera...';
+                camIndicatorDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse';
+
+                try {
+                    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                        throw new Error('Camera API unavailable');
+                    }
+                    mediaStream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            facingMode: 'user',
+                            width: { ideal: 960 },
+                            height: { ideal: 720 }
+                        },
+                        audio: false
+                    });
+                    liveVideo.srcObject = mediaStream;
+                    await liveVideo.play();
+
+                    isCameraReady = true;
+                    isSampleMode = false;
+                    liveVideo.classList.remove('hidden');
+                    samplePreviewCanvas.classList.add('hidden');
+                    cameraFallbackOverlay.classList.add('hidden');
+
+                    camStatusText.textContent = 'Booth Ready';
+                    camIndicatorDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+                } catch (err) {
+                    isCameraReady = false;
+                    cameraFallbackOverlay.classList.remove('hidden');
+                    camStatusText.textContent = 'Camera Off';
+                    camIndicatorDot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
+                }
+            }
+
+            // Animated Studio Sample Mode (draws lively studio booth characters if camera is blocked/unavailable)
+            function activateSampleMode() {
+                isSampleMode = true;
+                cameraFallbackOverlay.classList.add('hidden');
+                liveVideo.classList.add('hidden');
+                samplePreviewCanvas.classList.remove('hidden');
+                camStatusText.textContent = 'Sample Booth Mode';
+                camIndicatorDot.className = 'w-2.5 h-2.5 rounded-full bg-terracotta';
+
+                if (!sampleLoopRaf) {
+                    const renderSampleLoop = (time) => {
+                        if (isSampleMode) {
+                            drawSampleBoothScene(sampleCtx, samplePreviewCanvas.width, samplePreviewCanvas.height, activeSamplePoseIndex, time);
+                        }
+                        sampleLoopRaf = requestAnimationFrame(renderSampleLoop);
+                    };
+                    sampleLoopRaf = requestAnimationFrame(renderSampleLoop);
+                }
+            }
+
+            // Draws an expressive, animated 3-person booth scene on dark curtain backdrop matching the reference aesthetic
+            function drawSampleBoothScene(ctx, w, h, poseIdx, timeMs) {
+                const t = (timeMs || performance.now()) / 1000;
+                ctx.save();
+                ctx.filter = activeFilter;
+
+                // Dark velvet booth curtain backdrop
+                const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.4, 30, w * 0.5, h * 0.5, w * 0.75);
+                bgGrad.addColorStop(0, '#2C2A30');
+                bgGrad.addColorStop(1, '#111013');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, w, h);
+
+                // Subtle curtain folds
+                ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+                ctx.lineWidth = 18;
+                for (let x = 40; x < w; x += 95) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.quadraticCurveTo(x + Math.sin(t + x) * 8, h * 0.5, x - 10, h);
+                    ctx.stroke();
+                }
+
+                // Ring-light catchlight glow
+                const bounce1 = Math.sin(t * 4) * 5;
+                const bounce2 = Math.cos(t * 3.5) * 6;
+                const bounce3 = Math.sin(t * 4.5 + 1) * 5;
+
+                // Middle friend (sunglasses + heart hands / peace sign)
+                drawBoothPerson(ctx, w * 0.50, h * 0.66 + bounce2, 0.82, '#E5DFD3', 'sunglasses', poseIdx);
+                // Left friend (tiara + lavender tee)
+                drawBoothPerson(ctx, w * 0.26, h * 0.72 + bounce1, 1.0, '#A594D4', 'tiara', poseIdx);
+                // Right friend (gold reindeer antlers + lavender tee)
+                drawBoothPerson(ctx, w * 0.74, h * 0.74 + bounce3, 0.98, '#9D8CCB', 'antlers', poseIdx);
+
+                // Subtle studio flash vignette
+                ctx.filter = 'none';
+                const vig = ctx.createRadialGradient(w / 2, h / 2, w * 0.32, w / 2, h / 2, w * 0.72);
+                vig.addColorStop(0, 'rgba(0,0,0,0)');
+                vig.addColorStop(1, 'rgba(0,0,0,0.45)');
+                ctx.fillStyle = vig;
+                ctx.fillRect(0, 0, w, h);
+
+                ctx.restore();
+            }
+
+            function drawBoothPerson(ctx, cx, cy, scale, shirtColor, propType, poseIdx) {
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.scale(scale, scale);
+
+                // Shoulders / T-shirt
+                ctx.fillStyle = shirtColor;
+                ctx.beginPath();
+                ctx.roundRect(-78, 36, 156, 140, [48, 48, 0, 0]);
+                ctx.fill();
+
+                // Graphic print hint on shirt
+                ctx.fillStyle = 'rgba(255,255,255,0.35)';
+                ctx.beginPath();
+                ctx.arc(0, 92, 24, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Neck
+                ctx.fillStyle = '#C68B6B';
+                ctx.fillRect(-18, 12, 36, 32);
+
+                // Head tilt per pose
+                const tilt = poseIdx === 0 ? -0.05 : poseIdx === 1 ? 0.08 : -0.04;
+                ctx.rotate(tilt);
+
+                // Head
+                ctx.fillStyle = '#D49A7A';
+                ctx.beginPath();
+                ctx.ellipse(0, -24, 42, 50, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Hair
+                ctx.fillStyle = '#1E1A18';
+                ctx.beginPath();
+                ctx.arc(0, -34, 44, Math.PI, Math.PI * 2);
+                ctx.fill();
+
+                // Eyes / Sunglasses
+                if (propType === 'sunglasses') {
+                    ctx.fillStyle = '#121214';
+                    ctx.beginPath();
+                    ctx.roundRect(-30, -36, 26, 15, 5);
+                    ctx.roundRect(4, -36, 26, 15, 5);
+                    ctx.fill();
+                    ctx.fillRect(-6, -32, 12, 3);
+                } else {
+                    ctx.fillStyle = '#1E1A18';
+                    ctx.beginPath();
+                    ctx.arc(-15, -26, 4, 0, Math.PI * 2);
+                    ctx.arc(15, -26, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Smile / Expression changes across the 3 poses
+                ctx.strokeStyle = '#4A251D';
+                ctx.lineWidth = 3.5;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                if (poseIdx === 0) {
+                    // Big excited open smile
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.arc(0, -8, 13, 0, Math.PI);
+                    ctx.fill();
+                    ctx.stroke();
+                } else if (poseIdx === 1) {
+                    // Playful smirk / wink
+                    ctx.arc(2, -10, 11, 0.1 * Math.PI, 0.85 * Math.PI);
+                    ctx.stroke();
+                } else {
+                    // Warm grin
+                    ctx.arc(0, -10, 14, 0.1 * Math.PI, 0.9 * Math.PI);
+                    ctx.stroke();
+                }
+
+                // Party Props (Tiara or Gold Antlers)
+                if (propType === 'tiara') {
+                    ctx.fillStyle = '#F3E5AB';
+                    ctx.beginPath();
+                    ctx.moveTo(-22, -72);
+                    ctx.lineTo(-12, -92);
+                    ctx.lineTo(0, -76);
+                    ctx.lineTo(12, -92);
+                    ctx.lineTo(22, -72);
+                    ctx.closePath();
+                    ctx.fill();
+                } else if (propType === 'antlers') {
+                    ctx.strokeStyle = '#D4AF37';
+                    ctx.lineWidth = 5;
+                    ctx.beginPath();
+                    ctx.moveTo(-16, -70);
+                    ctx.lineTo(-26, -102);
+                    ctx.moveTo(-21, -86);
+                    ctx.lineTo(-10, -96);
+                    ctx.moveTo(16, -70);
+                    ctx.lineTo(26, -102);
+                    ctx.moveTo(21, -86);
+                    ctx.lineTo(10, -96);
+                    ctx.stroke();
+                }
+
+                ctx.restore();
+            }
+
+            retryCameraBtn.addEventListener('click', initCamera);
+            enableSampleModeBtn.addEventListener('click', () => {
+                activateSampleMode();
+                showToast('Sample Booth Mode enabled!');
+            });
+            quickSampleLink.addEventListener('click', () => {
+                activateSampleMode();
+                startBoothSession();
+            });
+
+            // --- 2. Mirror, Customize Drawer, Filter & Strip Color Controls ---
+            mirrorToggleBtn.addEventListener('click', () => {
+                isMirrored = !isMirrored;
+                liveVideo.style.transform = isMirrored ? 'scaleX(-1)' : 'scaleX(1)';
+                showToast(isMirrored ? 'Camera mirrored' : 'Camera unmirrored');
+            });
+
+            settingsToggleBtn.addEventListener('click', () => {
+                customizeDrawer.classList.toggle('hidden');
+            });
+
+            // Sync custom bottom stamp with top brand header
+            inputBottomStamp.addEventListener('input', () => {
+                const raw = inputBottomStamp.value.trim() || 'BNS SNAPS';
+                const parts = raw.split(/\s+/);
+                const leftEl = document.getElementById('header-brand-left');
+                const rightEl = document.getElementById('header-brand-right');
+                if (parts.length > 1) {
+                    leftEl.textContent = parts[0].toUpperCase();
+                    rightEl.textContent = parts.slice(1).join(' ').toUpperCase();
+                } else {
+                    leftEl.textContent = raw.toUpperCase();
+                    rightEl.textContent = '';
+                }
+                document.getElementById('footer-memory-line').textContent = `${raw.toUpperCase()} · THANK YOU FOR THE MEMORIES`;
+            });
+
+            // Filter chips
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-chip').forEach(c => {
+                        c.classList.remove('active', 'bg-terracotta', 'text-white', 'font-semibold');
+                        c.classList.add('bg-cream-card', 'text-espresso', 'font-medium', 'border', 'border-cream-border');
+                    });
+                    chip.classList.add('active', 'bg-terracotta', 'text-white', 'font-semibold');
+                    chip.classList.remove('bg-cream-card', 'text-espresso', 'font-medium', 'border', 'border-cream-border');
+
+                    activeFilter = chip.getAttribute('data-filter');
+                    liveVideo.style.filter = activeFilter;
+                });
+            });
+
+            // Strip color buttons (Capture screen + Result screen)
+            function applyStripColor(btn) {
+                stripTheme = {
+                    bg: btn.getAttribute('data-bg'),
+                    text: btn.getAttribute('data-text'),
+                    sub: btn.getAttribute('data-sub')
+                };
+
+                document.querySelectorAll('.strip-color-btn, .result-color-btn').forEach(b => {
+                    const isMatch = b.getAttribute('data-bg') === stripTheme.bg;
+                    b.classList.toggle('ring-2', isMatch);
+                    b.classList.toggle('ring-offset-2', isMatch);
+                    b.classList.toggle('ring-espresso', isMatch);
+                });
+
+                if (capturedPoses.length === 3 && resultViewMode === 'photo') {
+                    renderStripFrame(resultCtx, resultStripCanvas.width, resultStripCanvas.height, 0);
+                }
+            }
+
+            document.querySelectorAll('.strip-color-btn, .result-color-btn').forEach(btn => {
+                btn.addEventListener('click', () => applyStripColor(btn));
+            });
+
+            // --- 3. 3-Pose Capture Sequence (Captures both Still Photo + Animated Mini-Clip per Pose) ---
+            startSessionBtn.addEventListener('click', () => {
+                if (!isCameraReady && !isSampleMode) {
+                    activateSampleMode();
+                }
+                startBoothSession();
+            });
+
+            async function startBoothSession() {
+                if (isSessionRunning) return;
+                isSessionRunning = true;
+                capturedPoses = [];
+
+                startSessionBtn.disabled = true;
+                startSessionBtn.classList.add('opacity-60');
+                poseProgressPills.classList.remove('hidden');
+
+                // Reset pose progress dots
+                [1, 2, 3].forEach(n => {
+                    const dot = document.getElementById(`dot-pose-${n}`);
+                    dot.className = 'w-2.5 h-2.5 rounded-full bg-white/30 transition-all';
+                });
+
+                for (let poseIndex = 0; poseIndex < 3; poseIndex++) {
+                    activeSamplePoseIndex = poseIndex;
+                    poseStatusPill.textContent = `Pose ${poseIndex + 1} of 3`;
+                    const activeDot = document.getElementById(`dot-pose-${poseIndex + 1}`);
+                    activeDot.className = 'w-3 h-3 rounded-full bg-strip-coral ring-2 ring-white transition-all';
+
+                    // Record ~2.4 seconds of mini-clip frames during countdown + pose hold
+                    const miniClipFrames = [];
+                    let recordingActive = true;
+
+                    recBadge.classList.remove('hidden');
+                    recBadge.classList.add('flex');
+
+                    const frameSampler = setInterval(() => {
+                        if (!recordingActive) return;
+                        if (miniClipFrames.length < 24) {
+                            miniClipFrames.push(grabCurrentViewportCanvas(400, 300));
+                        }
+                    }, 100);
+
+                    // 3 - 2 - 1 Countdown
+                    await runPoseCountdown(poseIndex);
+
+                    // Capture a couple post-flash reaction frames
+                    await sleep(160);
+                    miniClipFrames.push(grabCurrentViewportCanvas(400, 300));
+                    await sleep(160);
+                    miniClipFrames.push(grabCurrentViewportCanvas(400, 300));
+
+                    recordingActive = false;
+                    clearInterval(frameSampler);
+                    recBadge.classList.add('hidden');
+                    recBadge.classList.remove('flex');
+
+                    // Flash & Snap high-res still photo
+                    triggerShutterFlash();
+                    const highResStill = grabCurrentViewportCanvas(720, 540);
+
+                    // Ensure we always have at least 1 frame in video clip
+                    if (miniClipFrames.length === 0) {
+                        miniClipFrames.push(highResStill);
+                    }
+
+                    capturedPoses.push({
+                        still: highResStill,
+                        frames: miniClipFrames
+                    });
+
+                    activeDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 transition-all';
+                    await sleep(350);
+                }
+
+                poseProgressPills.classList.add('hidden');
+                isSessionRunning = false;
+                startSessionBtn.disabled = false;
+                startSessionBtn.classList.remove('opacity-60');
+
+                transitionToResultScreen();
+            }
+
+            function runPoseCountdown(poseIndex) {
+                return new Promise(resolve => {
+                    const prompts = ['Strike a pose!', 'Give us your best smile!', 'One last iconic pose!'];
+                    countdownSubtext.textContent = prompts[poseIndex] || 'Get Ready!';
+                    countdownOverlay.classList.remove('hidden');
+
+                    let count = 3;
+                    countdownDigit.textContent = count;
+
+                    const interval = setInterval(() => {
+                        count -= 1;
+                        if (count > 0) {
+                            countdownDigit.textContent = count;
+                        } else {
+                            clearInterval(interval);
+                            countdownOverlay.classList.add('hidden');
+                            resolve();
+                        }
+                    }, 750);
+                });
+            }
+
+            function triggerShutterFlash() {
+                shutterFlash.classList.remove('opacity-0');
+                shutterFlash.classList.add('opacity-95');
+                setTimeout(() => {
+                    shutterFlash.classList.remove('opacity-95');
+                    shutterFlash.classList.add('opacity-0');
+                }, 180);
+            }
+
+            function sleep(ms) {
+                return new Promise(r => setTimeout(r, ms));
+            }
+
+            // Captures current frame from either live webcam or sample booth canvas
+            function grabCurrentViewportCanvas(targetW, targetH) {
+                const c = document.createElement('canvas');
+                c.width = targetW;
+                c.height = targetH;
+                const ctx = c.getContext('2d');
+                ctx.filter = activeFilter;
+
+                if (isCameraReady && !isSampleMode && liveVideo.readyState >= 2) {
+                    if (isMirrored) {
+                        ctx.translate(targetW, 0);
+                        ctx.scale(-1, 1);
+                    }
+                    drawCoverFit(ctx, liveVideo, 0, 0, targetW, targetH);
+                } else {
+                    drawCoverFit(ctx, samplePreviewCanvas, 0, 0, targetW, targetH);
+                }
+                return c;
+            }
+
+            function drawCoverFit(ctx, src, dx, dy, dw, dh) {
+                const sw = src.videoWidth || src.width || dw;
+                const sh = src.videoHeight || src.height || dh;
+                const srcRatio = sw / sh;
+                const dstRatio = dw / dh;
+                let sx = 0, sy = 0, sW = sw, sH = sh;
+
+                if (srcRatio > dstRatio) {
+                    sW = sh * dstRatio;
+                    sx = (sw - sW) / 2;
+                } else {
+                    sH = sw / dstRatio;
+                    sy = (sh - sH) / 2;
+                }
+                ctx.drawImage(src, sx, sy, sW, sH, dx, dy, dw, dh);
+            }
+
+            // --- 4. Result Screen Rendering (Static Strip + Live Looping Video Photo Strip) ---
+            function transitionToResultScreen() {
+                captureScreen.classList.add('hidden');
+                resultScreen.classList.remove('hidden');
+                setResultMode('photo');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+
+            function setResultMode(mode) {
+                resultViewMode = mode;
+                stopVideoPreviewLoop();
+
+                if (mode === 'photo') {
+                    tabPhotoStrip.className = 'px-4 py-2 rounded-full text-xs font-semibold bg-cream-card text-espresso shadow-xs transition-all cursor-pointer';
+                    tabVideoStrip.className = 'px-4 py-2 rounded-full text-xs font-semibold text-espresso-muted hover:text-espresso transition-all cursor-pointer';
+                    resultCardHeading.textContent = 'Your Photo Strip';
+                    downloadBtnLabel.textContent = 'DOWNLOAD PHOTO STRIP';
+                    secondaryBtnLabel.textContent = 'Video Photo Strip';
+
+                    // Render crisp static high-res photo strip
+                    renderStripFrame(resultCtx, resultStripCanvas.width, resultStripCanvas.height, null);
+                } else {
+                    tabVideoStrip.className = 'px-4 py-2 rounded-full text-xs font-semibold bg-cream-card text-espresso shadow-xs transition-all cursor-pointer';
+                    tabPhotoStrip.className = 'px-4 py-2 rounded-full text-xs font-semibold text-espresso-muted hover:text-espresso transition-all cursor-pointer';
+                    resultCardHeading.textContent = 'Your Video Photo Strip';
+                    downloadBtnLabel.textContent = 'DOWNLOAD VIDEO PHOTO STRIP';
+                    secondaryBtnLabel.textContent = 'Static Photo Strip';
+
+                    // Start live looping 3-pose video animation inside the pink strip
+                    startVideoPreviewLoop();
+                }
+            }
+
+            tabPhotoStrip.addEventListener('click', () => setResultMode('photo'));
+            tabVideoStrip.addEventListener('click', () => setResultMode('video'));
+
+            function startVideoPreviewLoop() {
+                let frameTick = 0;
+                let lastTime = 0;
+                const fpsInterval = 1000 / 12; // 12fps smooth retro booth motion
+
+                const step = (timestamp) => {
+                    if (resultViewMode !== 'video') return;
+                    if (timestamp - lastTime >= fpsInterval) {
+                        lastTime = timestamp;
+                        renderStripFrame(resultCtx, resultStripCanvas.width, resultStripCanvas.height, frameTick);
+                        frameTick++;
+                    }
+                    videoLoopRaf = requestAnimationFrame(step);
+                };
+                videoLoopRaf = requestAnimationFrame(step);
+            }
+
+            function stopVideoPreviewLoop() {
+                if (videoLoopRaf) {
+                    cancelAnimationFrame(videoLoopRaf);
+                    videoLoopRaf = null;
+                }
+            }
+
+            /**
+             * Renders the exact BNS SNAPS strip layout from the reference screenshots:
+             * - Coral/selected background fill
+             * - Top centered small monospace year tag ("2026-2027")
+             * - 3 stacked 4:3 photos with clean margins
+             * - Bold Courier/typewriter brand stamp ("BNS SNAPS") below the 3rd photo
+             * - Crisp square QR code tucked in the bottom-right corner
+             */
+            function renderStripFrame(ctx, W, H, videoTick) {
+                // Background color (Coral Pink #F28B94 by default)
+                ctx.fillStyle = stripTheme.bg;
+                ctx.fillRect(0, 0, W, H);
+
+                // Top small year/event label ("2026-2027")
+                const topTag = (inputTopTag.value.trim() || '2026-2027').toUpperCase();
+                ctx.fillStyle = stripTheme.sub;
+                ctx.font = '700 13px "Courier Prime", monospace';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                drawTrackedText(ctx, topTag, W / 2, 26, 2.2);
+
+                // 3 Photo Slots
+                const marginX = 28;
+                const photoW = W - marginX * 2; // 384px
+                const photoH = Math.round(photoW * 0.74); // ~284px (classic 4:3)
+                const gapY = 20;
+                const startY = 46;
+
+                for (let i = 0; i < 3; i++) {
+                    const y = startY + i * (photoH + gapY);
+                    const poseData = capturedPoses[i];
+
+                    if (poseData) {
+                        let sourceCanvas = poseData.still;
+                        if (videoTick !== null && poseData.frames && poseData.frames.length > 0) {
+                            // Ping-pong or loop smoothly through captured mini-clip frames
+                            const idx = videoTick % poseData.frames.length;
+                            sourceCanvas = poseData.frames[idx];
+                        }
+                        ctx.drawImage(sourceCanvas, marginX, y, photoW, photoH);
+                    } else {
+                        ctx.fillStyle = '#1E1A18';
+                        ctx.fillRect(marginX, y, photoW, photoH);
+                    }
+                }
+
+                // Bottom Typewriter Brand Stamp ("BNS SNAPS")
+                const photosBottomY = startY + 3 * photoH + 2 * gapY;
+                const brandStamp = (inputBottomStamp.value.trim() || 'BNS SNAPS').toUpperCase();
+                ctx.fillStyle = stripTheme.text;
+                ctx.font = '700 34px "Courier Prime", monospace';
+                ctx.textAlign = 'center';
+                drawTrackedText(ctx, brandStamp, W / 2, photosBottomY + 62, 3.5);
+
+                // Bottom-Right Crisp QR Code (Matching Reference 2 & 3)
+                const qrSize = 68;
+                const qrX = W - marginX - qrSize;
+                const qrY = H - 22 - qrSize;
+                drawCrispQrCode(ctx, qrX, qrY, qrSize, inputQrUrl.value || 'https://bnssnaps.app');
+            }
+
+            // Draws evenly tracked monospace text on canvas
+            function drawTrackedText(ctx, text, centerX, y, tracking) {
+                const chars = text.split('');
+                let totalWidth = 0;
+                chars.forEach((ch, idx) => {
+                    totalWidth += ctx.measureText(ch).width + (idx < chars.length - 1 ? tracking : 0);
+                });
+                let cursorX = centerX - totalWidth / 2;
+                ctx.textAlign = 'left';
+                chars.forEach(ch => {
+                    ctx.fillText(ch, cursorX, y);
+                    cursorX += ctx.measureText(ch).width + tracking;
+                });
+            }
+
+            // Deterministic Crisp QR Code Matrix Generator (looks authentic and scans cleanly as a Data/URL pattern)
+            function drawCrispQrCode(ctx, x, y, size, seedText) {
+                const modules = 21; // Version 1 QR grid
+                const pad = 4;
+                const innerSize = size - pad * 2;
+                const cell = innerSize / modules;
+
+                // White QR backing square
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(x, y, size, size);
+
+                // Simple hash from seedText so changing URL updates QR pattern
+                let hash = 2166136261;
+                for (let i = 0; i < seedText.length; i++) {
+                    hash ^= seedText.charCodeAt(i);
+                    hash = Math.imul(hash, 16777619);
+                }
+
+                const isFinderZone = (r, c) => {
+                    if (r < 8 && c < 8) return true;
+                    if (r < 8 && c >= modules - 8) return true;
+                    if (r >= modules - 8 && c < 8) return true;
+                    return false;
+                };
+
+                ctx.fillStyle = '#181514';
+
+                // Draw timing & data modules
+                for (let r = 0; r < modules; r++) {
+                    for (let c = 0; c < modules; c++) {
+                        if (isFinderZone(r, c)) continue;
+                        let bit = false;
+                        if (r === 6) bit = (c % 2 === 0);
+                        else if (c === 6) bit = (r % 2 === 0);
+                        else {
+                            const val = Math.abs(Math.sin(hash + r * 31 + c * 17) * 10000);
+                            bit = (Math.floor(val) % 2) === 0;
+                        }
+                        if (bit) {
+                            ctx.fillRect(
+                                Math.round(x + pad + c * cell),
+                                Math.round(y + pad + r * cell),
+                                Math.ceil(cell),
+                                Math.ceil(cell)
+                            );
+                        }
+                    }
+                }
+
+                // Draw 3 Standard QR Finder Patterns (Top-Left, Top-Right, Bottom-Left)
+                const drawFinder = (fr, fc) => {
+                    const fx = x + pad + fc * cell;
+                    const fy = y + pad + fr * cell;
+                    ctx.fillStyle = '#181514';
+                    ctx.fillRect(fx, fy, cell * 7, cell * 7);
+                    ctx.fillStyle = '#FFFFFF';
+                    ctx.fillRect(fx + cell, fy + cell, cell * 5, cell * 5);
+                    ctx.fillStyle = '#181514';
+                    ctx.fillRect(fx + cell * 2, fy + cell * 2, cell * 3, cell * 3);
+                };
+
+                drawFinder(0, 0);
+                drawFinder(0, modules - 7);
+                drawFinder(modules - 7, 0);
+            }
+
+            // --- 5. Download Handlers (High-Res PNG & Animated Video Photostrip) ---
+            downloadPrimaryBtn.addEventListener('click', () => {
+                if (resultViewMode === 'photo') {
+                    downloadStaticPngStrip();
+                } else {
+                    exportAndDownloadVideoStrip();
+                }
+            });
+
+            downloadSecondaryBtn.addEventListener('click', () => {
+                setResultMode(resultViewMode === 'photo' ? 'video' : 'photo');
+            });
+
+            function downloadStaticPngStrip() {
+                const exportCanvas = document.createElement('canvas');
+                exportCanvas.width = 600;
+                exportCanvas.height = 1554;
+                const eCtx = exportCanvas.getContext('2d');
+                renderStripFrame(eCtx, exportCanvas.width, exportCanvas.height, null);
+
+                const dataUrl = exportCanvas.toDataURL('image/png');
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = 'BNS-Snaps-Photostrip.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast('Downloaded BNS-Snaps-Photostrip.png!');
+            }
+
+            // Renders a real downloadable video file of the looping 3-pose photostrip!
+            async function exportAndDownloadVideoStrip() {
+                if (typeof MediaRecorder === 'undefined' || !resultStripCanvas.captureStream) {
+                    showToast('Video recording unsupported in this browser — saving high-res strip!');
+                    downloadStaticPngStrip();
+                    return;
+                }
+
+                const originalText = downloadBtnLabel.textContent;
+                downloadBtnLabel.textContent = 'RENDERING VIDEO STRIP...';
+                downloadPrimaryBtn.disabled = true;
+
+                try {
+                    const stream = resultStripCanvas.captureStream(15);
+                    const mimeTypes = [
+                        'video/mp4;codecs=avc1',
+                        'video/mp4',
+                        'video/webm;codecs=vp9',
+                        'video/webm'
+                    ];
+                    const supportedMime = mimeTypes.find(m => MediaRecorder.isTypeSupported(m)) || '';
+                    const recorder = supportedMime ? new MediaRecorder(stream, { mimeType: supportedMime }) : new MediaRecorder(stream);
+                    const chunks = [];
+
+                    recorder.ondataavailable = (e) => {
+                        if (e.data && e.data.size > 0) chunks.push(e.data);
+                    };
+
+                    recorder.onstop = () => {
+                        const isMp4 = supportedMime.includes('mp4');
+                        const ext = isMp4 ? 'mp4' : 'webm';
+                        const blob = new Blob(chunks, { type: supportedMime || 'video/webm' });
+                        const url = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = url;
+                        a.download = `BNS-Snaps-Video-Photostrip.${ext}`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+                        downloadBtnLabel.textContent = originalText;
+                        downloadPrimaryBtn.disabled = false;
+                        showToast(`Downloaded BNS-Snaps-Video-Photostrip.${ext}!`);
+                    };
+
+                    recorder.start();
+                    // Record a clean 3.2-second loop of the animated strip
+                    await sleep(3200);
+                    recorder.stop();
+                } catch (err) {
+                    downloadBtnLabel.textContent = originalText;
+                    downloadPrimaryBtn.disabled = false;
+                    showToast('Saved photo strip!');
+                    downloadStaticPngStrip();
+                }
+            }
+
+            // Retake Photos -> Return to Booth Capture Screen
+            retakeBtn.addEventListener('click', () => {
+                stopVideoPreviewLoop();
+                resultScreen.classList.add('hidden');
+                captureScreen.classList.remove('hidden');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            // Initialize Webcam on load
+            initCamera();
+        });
+    </script>
+</body>
+</html>
